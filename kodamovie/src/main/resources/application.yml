@@ -1,0 +1,35 @@
+# Conversion to YAML from Properties formar report
+# Warnings:
+# - The yaml file had comments which are lost in the refactoring!
+spring:
+  application:
+    name: kodamovie
+  lifecycle:
+    timeout-per-shutdown-phase: 30s
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 5MB
+  
+server:
+  port: 9098
+  shutdown: graceful
+app:
+  name: KodaMovie
+  version: 1.0.0
+  description: Movie Management API
+management:
+  endpoints:
+    web:
+      exposure:
+        include: helath,metrics,loggers,info,prometheus
+    jackson:
+      isolated-json-mapper: false
+kodamovie:
+  export:
+    enabled: false
+  storage:
+    root-directory: ${STORAGE_ROOT:./storage/tickets}
+    max-file-size-bytes: ${STORAGE_MAX_FILE_SIZE_BYTES:5242880}
+  cors:
+    allowed-origins:[]

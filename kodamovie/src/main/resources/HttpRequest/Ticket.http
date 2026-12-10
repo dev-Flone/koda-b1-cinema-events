@@ -1,0 +1,59 @@
+@baseUrl = http://localhost:9098/api
+
+###
+GET {{baseUrl}}/tickets/5
+Accept: application/json
+
+###
+GET {{baseUrl}}/tickets
+Accept: application/json
+
+###
+POST {{baseUrl}}/tickets
+Accept: application/json
+Content-Type: application/json
+
+{
+    "eventName": "Linkin Park",
+    "price": 2500000,
+    "availableStock": 50
+}
+
+### 2. Ambil halaman pertama tiket dengan cursor pagination (default afterId=0, limit default)
+GET {{baseUrl}}/tickets
+
+### 3. Ambil tiket setelah ID tertentu dengan batas jumlah item
+GET {{baseUrl}}/tickets?afterId=10
+
+### 4. Ambil halaman berikutnya menggunakan nextCursor dari respons sebelumnya
+GET {{baseUrl}}/tickets?afterId=3&limit=5
+
+### 5. Ambil tiket berdasarkan ID spesifik (200 OK / 404 Not Found)
+GET {{baseUrl}}/tickets/5
+
+### 6. Uji validasi limit di luar rentang (ekspektasi error / 400 Bad Request)
+GET {{baseUrl}}/tickets?afterId=0&limit=0
+
+### 7. Uji validasi afterId negatif (ekspektasi error / 400 Bad Request)
+GET {{baseUrl}}/tickets?afterId=-1&limit=10
+
+
+### 8. Update
+PUT {{baseUrl}}/tickets/5
+Content-Type: application/json
+
+{
+    "eventName": "AURORA",
+    "price": 1750000,
+    "availableStock": 70
+}
+
+### 9. Delete
+DELETE {{baseUrl}}/tickets/5
+
+
+=======================================
+### CEK CORS
+=======================================
+GET http://localhost:9098/api/tickets/1
+Origin: http://localhost:5174

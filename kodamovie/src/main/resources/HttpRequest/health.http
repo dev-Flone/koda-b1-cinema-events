@@ -1,0 +1,17 @@
+@baseUrl = http://localhost:9098
+
+###
+GET {{baseUrl}}/actuator/health
+
+###
+GET {{baseUrl}}/actuator/metrics
+
+###
+GET {{baseUrl}}/actuator/loggers
+
+###
+GET {{baseUrl}}/actuator/info
+
+###
+GET {{baseUrl}}/actuator/prometheus
+
