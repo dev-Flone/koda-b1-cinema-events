@@ -53,7 +53,8 @@ DELETE {{baseUrl}}/tickets/5
 
 
 =======================================
+
+
 ### CEK CORS
-=======================================
 GET http://localhost:9098/api/tickets/1
-Origin: http://localhost:5174
+Origin: http://localhost:5173
