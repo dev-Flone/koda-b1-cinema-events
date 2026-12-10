@@ -1,0 +1,41 @@
+# Conversion to YAML from Properties formar report
+# Warnings:
+# - The yaml file had comments which are lost in the refactoring!
+spring:
+  web:
+    error:
+      include-stacktrace: never
+      include-message: always
+logging:
+  level:
+    root: INFO
+    com:
+      koda:
+        kodamovie: DEBUG
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,metrics,info,prometheus
+  endpoint:
+    health:
+      show-details: never
+      show-components: never
+  
+
+kodamovie:
+  cors:
+    allowed-origins: 
+      - http://localhost:5173
+      - http://localhost:5174
+  ticket:
+    min-price: 500000
+    max-page-size: 100
+  export:
+    enabled: true
+  storage:
+    root-directory: ${STORAGE_ROOT:./storage/tickets}
+    max-file-size-bytes: ${STORAGE_MAX_FILE_SIZE_BYTES:5242880}
+scalar:
+  enabled: true
+  url: /v3/api-docs

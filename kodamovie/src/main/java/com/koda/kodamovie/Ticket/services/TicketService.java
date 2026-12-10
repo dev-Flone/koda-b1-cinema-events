@@ -1,13 +1,13 @@
 package com.koda.kodamovie.Ticket.services;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 
 import com.koda.kodamovie.Ticket.configs.TicketProperties;
 import com.koda.kodamovie.Ticket.dtos.CreateTicketRequest;
 import com.koda.kodamovie.Ticket.dtos.TicketPageResponse;
-import com.koda.kodamovie.Ticket.dtos.TicketResponse;
 import com.koda.kodamovie.Ticket.dtos.UpdateTicketRequest;
 import com.koda.kodamovie.Ticket.exceptions.InvalidTicketRequestException;
 import com.koda.kodamovie.Ticket.exceptions.ResourceNotFoundException;
@@ -27,20 +27,17 @@ public class TicketService {
     private final TicketRepository repository;
     private final TicketProperties properties;
 
-    public TicketResponse findByIdViaSelfInvocation(long id) {
+    public Optional<Tickets> findByIdViaSelfInvocation(long id) {
         return this.findById(id);
     }
 
     // Find By Id
     @TrackExecutionTime
-    public TicketResponse findById(long id) {
+    public Optional<Tickets> findById(long id) {
         if (id <= 0)
             throw new IllegalArgumentException("Invalid ticket ID");
 
-        Tickets ticket = repository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Ticket not found with ID: " + id));
-
-        return toResponse(ticket);
+        return repository.findById(id);
     }
 
     // Find All
@@ -50,7 +47,7 @@ public class TicketService {
 
     // Save
     @TrackExecutionTime
-    public TicketResponse createTicket(CreateTicketRequest request) {
+    public Tickets createTicket(CreateTicketRequest request) {
         Tickets created = new Tickets(0L, request.eventName().trim(), request.price(), request.availableStock());
 
         return toResponse(repository.save(created));
@@ -58,7 +55,7 @@ public class TicketService {
 
     // Update
     @TrackExecutionTime
-    public TicketResponse updateTicket(long id, UpdateTicketRequest request) {
+    public Tickets updateTicket(long id, UpdateTicketRequest request) {
         if (id <= 0)
             throw new IllegalArgumentException("Invalid ticket ID");
 
@@ -82,7 +79,7 @@ public class TicketService {
 
     // Pagination
     @TrackExecutionTime
-    public TicketPageResponse<TicketResponse> getTicketAfter(Long afterId, Integer limit) {
+    public TicketPageResponse<Tickets> getTicketAfter(Long afterId, Integer limit) {
         if (afterId < 0)
             throw new InvalidTicketRequestException("Cannot be negative");
 
@@ -90,8 +87,7 @@ public class TicketService {
 
         boolean hasMore = results.size() > limit;
 
-        List<TicketResponse> items = (hasMore ? results.subList(0, limit) : results).stream().map(TicketResponse::from)
-                .toList();
+        List<Tickets> items = (hasMore ? results.subList(0, limit) : results).stream().toList();
 
         Long nextCursor = hasMore ? items.getLast().id() : null;
 
@@ -115,8 +111,8 @@ public class TicketService {
     // }
 
     // Helper
-    private TicketResponse toResponse(Tickets ticket) {
-        return new TicketResponse(
+    private Tickets toResponse(Tickets ticket) {
+        return new Tickets(
                 ticket.id(),
                 ticket.eventName(),
                 ticket.price(),

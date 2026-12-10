@@ -6,6 +6,7 @@ import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
+import com.koda.kodamovie.common.filter.CorrelationIdFilter;
 import com.koda.kodamovie.common.interceptor.HandlerLoggingInterceptor;
 
 import lombok.RequiredArgsConstructor;
@@ -13,6 +14,8 @@ import lombok.RequiredArgsConstructor;
 @Configuration(proxyBeanMethods = false)
 @RequiredArgsConstructor
 public class WebMvcConfiguration implements WebMvcConfigurer {
+
+    private final CorrelationIdFilter correlationIdFilter;
 
     private final HandlerLoggingInterceptor interceptor;
 
@@ -34,7 +37,7 @@ public class WebMvcConfiguration implements WebMvcConfigurer {
                 .allowedOrigins(allowedOrigins)
                 .allowedMethods("GET", "POST", "HEAD", "PUT", "PATCH", "DELETE", "OPTIONS")
                 .allowedHeaders(HttpHeaders.ACCEPT, HttpHeaders.CONTENT_TYPE)
-                .exposedHeaders(HttpHeaders.CONTENT_DISPOSITION)
+                .exposedHeaders(HttpHeaders.CONTENT_DISPOSITION, HttpHeaders.LOCATION, correlationIdFilter.HEADER_NAME)
                 .allowCredentials(false)
                 .maxAge(600);
 

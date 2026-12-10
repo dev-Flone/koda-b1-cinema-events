@@ -2,8 +2,6 @@ package com.koda.kodamovie.config;
 
 import java.util.Optional;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.aop.support.AopUtils;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -14,10 +12,15 @@ import org.springframework.context.annotation.Profile;
 import com.koda.kodamovie.Ticket.configs.TicketProperties;
 import com.koda.kodamovie.Ticket.services.TicketService;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Configuration(proxyBeanMethods = false)
 @Profile("dev")
 public class DevelopmentConfiguration {
-    private static final Logger log = LoggerFactory.getLogger(DevelopmentConfiguration.class);
+    // private static final Logger log =
+    // LoggerFactory.getLogger(DevelopmentConfiguration.class);
+    // REPLACED BY LOMBOK @Slf4j
 
     @Bean
     public ApplicationRunner developmentStratupLogger(TicketProperties properties) {

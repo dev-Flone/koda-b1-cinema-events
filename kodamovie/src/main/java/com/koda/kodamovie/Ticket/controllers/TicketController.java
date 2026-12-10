@@ -1,8 +1,8 @@
 package com.koda.kodamovie.Ticket.controllers;
 
+import java.net.URI;
 import java.util.Objects;
 
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.util.UriComponentsBuilder;
 
 import com.koda.kodamovie.Ticket.dtos.CreateTicketRequest;
 import com.koda.kodamovie.Ticket.dtos.TicketPageResponse;
@@ -52,11 +53,11 @@ public class TicketController {
     public ResponseEntity<TicketResponse> findById(@PathVariable long id) {
         // var product = service.findById(id);
 
-        TicketResponse response = service.findById(id);
+        // TicketResponse response = service.findById(id);
         // var response = ProductResponse.from(product.get());
 
         // return ResponseEntity.ok(response);
-        return ResponseEntity.ok(response);
+        return ResponseEntity.of(service.findById(id).map(TicketResponse::from));
     }
 
     @Operation(summary = "Create New Ticket", description = "Create Ticket")
@@ -69,10 +70,14 @@ public class TicketController {
     @PostMapping()
     public ResponseEntity<TicketResponse> create(
             @Valid @RequestBody CreateTicketRequest request) {
-        // TODO: process POST request
-        TicketResponse created = service.createTicket(request);
+        var ticket = service.createTicket(request);
 
-        return ResponseEntity.status(HttpStatus.CREATED).body(created);
+        URI location = UriComponentsBuilder
+                .fromPath("/api/tickets/{id}")
+                .buildAndExpand(ticket.id())
+                .toUri();
+
+        return ResponseEntity.created(location).body(TicketResponse.from(ticket));
     }
 
     @Operation(summary = "Update Ticket", description = "Update existing ticket")
@@ -84,13 +89,11 @@ public class TicketController {
 
     // Update
     @PutMapping("/{id}")
-    public ResponseEntity<TicketResponse> updateTicket(
+    public ResponseEntity<TicketResponse> update(
             @PathVariable long id,
             @Valid @RequestBody UpdateTicketRequest request) {
-        // TODO: process PUT request
-        TicketResponse updated = service.updateTicket(id, request);
-
-        return ResponseEntity.ok(updated);
+        var ticket = service.updateTicket(id, request);
+        return ResponseEntity.ok(TicketResponse.from(ticket));
     }
 
     @Operation(summary = "Delete Ticket", description = "Delete existing ticket")
@@ -101,9 +104,8 @@ public class TicketController {
 
     // Delete
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteTicket(@PathVariable long id) {
+    public ResponseEntity<Void> delete(@PathVariable long id) {
         service.deleteTicket(id);
-
         return ResponseEntity.noContent().build();
     }
 
@@ -114,9 +116,12 @@ public class TicketController {
     public ResponseEntity<TicketPageResponse<TicketResponse>> getTicketsAfter(
             @RequestParam(required = false, defaultValue = "0") Long afterId,
             @RequestParam(required = false, defaultValue = "10") @Min(1) @Max(100) Integer limit) {
-        TicketPageResponse<TicketResponse> response = service.getTicketAfter(afterId, limit);
+        var page = service.getTicketAfter(afterId, limit);
+        var items = page.items().stream()
+                .map(TicketResponse::from)
+                .toList();
 
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(new TicketPageResponse<>(items, page.nextCursor(), page.hasMore()));
     }
 
 }

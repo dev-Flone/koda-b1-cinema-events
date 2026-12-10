@@ -1,4 +1,4 @@
-package com.koda.kodamovie.Ticket.exceptions;
+package com.koda.kodamovie.exceptions;
 
 import java.net.URI;
 import java.util.Map;
@@ -9,6 +9,8 @@ import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+import com.koda.kodamovie.Ticket.exceptions.ResourceNotFoundException;
 
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -61,5 +63,22 @@ public class GlobalExceptionHandler {
         problem.setProperty("errors", errors);
 
         return problem;
+    }
+
+    // Business Rule Violation
+    @ExceptionHandler(TicketRuleViolationException.class)
+    public ProblemDetail handleTicketRuleViolation(
+            TicketRuleViolationException ex,
+            HttpServletRequest request) {
+
+        ProblemDetail problem = ProblemDetail.forStatus(
+                HttpStatus.UNPROCESSABLE_ENTITY);
+
+        problem.setTitle("Business Rule Violation");
+        problem.setDetail(ex.getMessage());
+        problem.setInstance(URI.create(request.getRequestURI()));
+
+        return problem;
+
     }
 }

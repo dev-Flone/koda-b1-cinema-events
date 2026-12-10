@@ -6,7 +6,7 @@ import com.koda.kodamovie.Ticket.models.Tickets;
 
 public record TicketResponse(
         long id,
-        String name,
+        String eventName,
         BigDecimal price,
         int availableStock) {
     public static TicketResponse from(Tickets ticket) {
