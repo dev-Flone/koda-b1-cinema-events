@@ -1,9 +1,9 @@
-package com.koda.kodamovie.Ticket.attachments.dtos;
+package com.koda.kodamovie.ticket.attachments.dtos;
 
 import java.time.Instant;
 import java.util.UUID;
 
-import com.koda.kodamovie.Ticket.attachments.models.TicketAttachment;
+import com.koda.kodamovie.ticket.attachments.models.TicketAttachment;
 
 public record TicketAttachmentResponse(
 
@@ -19,12 +19,12 @@ public record TicketAttachmentResponse(
     public static TicketAttachmentResponse from(TicketAttachment attachment) {
 
         return new TicketAttachmentResponse(
-                attachment.id(),
-                attachment.ticketId(),
-                attachment.originalName(),
-                attachment.contentType(),
-                attachment.fileSize(),
-                attachment.createdAt());
+                attachment.getId(),
+                attachment.getTicket().getId(),
+                attachment.getOriginalName(),
+                attachment.getContentType(),
+                attachment.getFileSize(),
+                attachment.getCreatedAt());
 
     }
 

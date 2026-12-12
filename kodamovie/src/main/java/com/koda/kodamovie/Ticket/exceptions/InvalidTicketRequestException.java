@@ -1,4 +1,4 @@
-package com.koda.kodamovie.Ticket.exceptions;
+package com.koda.kodamovie.ticket.exceptions;
 
 public class InvalidTicketRequestException extends RuntimeException {
     public InvalidTicketRequestException(String message) {

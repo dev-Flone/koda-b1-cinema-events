@@ -1,19 +1,20 @@
-package com.koda.kodamovie.Ticket.services;
+package com.koda.kodamovie.ticket.services;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
-import com.koda.kodamovie.Ticket.configs.TicketProperties;
-import com.koda.kodamovie.Ticket.dtos.CreateTicketRequest;
-import com.koda.kodamovie.Ticket.dtos.TicketPageResponse;
-import com.koda.kodamovie.Ticket.dtos.UpdateTicketRequest;
-import com.koda.kodamovie.Ticket.exceptions.InvalidTicketRequestException;
-import com.koda.kodamovie.Ticket.exceptions.ResourceNotFoundException;
-import com.koda.kodamovie.Ticket.models.Tickets;
-import com.koda.kodamovie.Ticket.repositories.TicketRepository;
 import com.koda.kodamovie.common.aspect.TrackExecutionTime;
+import com.koda.kodamovie.exceptions.TicketRuleViolationException;
+import com.koda.kodamovie.ticket.configs.TicketProperties;
+import com.koda.kodamovie.ticket.exceptions.InvalidTicketRequestException;
+import com.koda.kodamovie.ticket.models.Ticket;
+import com.koda.kodamovie.ticket.models.TicketPage;
+import com.koda.kodamovie.ticket.repositories.TicketRepository;
 
 import lombok.RequiredArgsConstructor;
 
@@ -27,73 +28,86 @@ public class TicketService {
     private final TicketRepository repository;
     private final TicketProperties properties;
 
-    public Optional<Tickets> findByIdViaSelfInvocation(long id) {
+    public Optional<Ticket> findByIdViaSelfInvocation(long id) {
         return this.findById(id);
     }
 
     // Find By Id
     @TrackExecutionTime
-    public Optional<Tickets> findById(long id) {
-        if (id <= 0)
-            throw new IllegalArgumentException("Invalid ticket ID");
+    @Transactional(readOnly = true)
+    public Optional<Ticket> findById(long id) {
+
+        validateId(id);
 
         return repository.findById(id);
+
     }
 
-    // Find All
-    public List<Tickets> findAll() {
-        return repository.findAll();
+    @TrackExecutionTime
+    @Transactional(readOnly = true)
+    public TicketPage findPage(Long afterId, int size) {
+        if (afterId < 0)
+            throw new InvalidTicketRequestException("Id cannot be negative");
+
+        if (size < 1 || size > properties.maxPageSize())
+            throw new InvalidTicketRequestException("Page size must be between 1 and 100");
+
+        var pageable = PageRequest.of(0, size + 1);
+
+        List<Ticket> results = repository.findByIdGreaterThanOrderByIdAsc(afterId, pageable);
+
+        boolean hasMore = results.size() > size;
+
+        List<Ticket> items = hasMore ? results.subList(0, size) : results;
+
+        Long nextCursor = hasMore ? items.getLast().getId() : null;
+
+        return new TicketPage(items, nextCursor);
     }
 
     // Save
     @TrackExecutionTime
-    public Tickets createTicket(CreateTicketRequest request) {
-        Tickets created = new Tickets(0L, request.eventName().trim(), request.price(), request.availableStock());
+    @Transactional
+    public Ticket create(String eventName, BigDecimal price, int availableStock) {
 
-        return toResponse(repository.save(created));
+        validatePrice(price);
+
+        Ticket ticket = new Ticket(normalizedName(eventName), price, availableStock);
+
+        return repository.save(ticket);
+
     }
 
     // Update
     @TrackExecutionTime
-    public Tickets updateTicket(long id, UpdateTicketRequest request) {
-        if (id <= 0)
-            throw new IllegalArgumentException("Invalid ticket ID");
+    @Transactional
+    public Optional<Ticket> update(long id, String eventName, BigDecimal price, int availableStock) {
 
-        Tickets ticket = new Tickets(id, request.eventName(), request.price(), request.availableStock());
+        validateId(id);
+        validatePrice(price);
 
-        Tickets updated = repository.update(ticket)
-                .orElseThrow(() -> new ResourceNotFoundException("Ticket not found with ID: " + id));
+        return repository.findById(id)
+                .map(ticket -> {
+                    ticket.updateDetails(normalizedName(eventName), price, availableStock);
+                    return repository.save(ticket);
+                });
 
-        return toResponse(updated);
     }
 
     // Delete
     @TrackExecutionTime
-    public void deleteTicket(long id) {
-        if (id <= 0)
-            throw new IllegalArgumentException("Invalid ticket ID");
+    @Transactional
+    public boolean delete(long id) {
 
-        if (!repository.deleteById(id))
-            throw new ResourceNotFoundException("Ticket not found with ID: " + id);
+        validateId(id);
+
+        return repository.findById(id)
+                .map(ticket -> {
+                    repository.delete(ticket);
+                    return true;
+                }).orElse(false);
+
     }
-
-    // Pagination
-    @TrackExecutionTime
-    public TicketPageResponse<Tickets> getTicketAfter(Long afterId, Integer limit) {
-        if (afterId < 0)
-            throw new InvalidTicketRequestException("Cannot be negative");
-
-        List<Tickets> results = repository.findAfter(afterId, limit + 1);
-
-        boolean hasMore = results.size() > limit;
-
-        List<Tickets> items = (hasMore ? results.subList(0, limit) : results).stream().toList();
-
-        Long nextCursor = hasMore ? items.getLast().id() : null;
-
-        return new TicketPageResponse<>(items, nextCursor, hasMore);
-
-    };
 
     // // Helper
     // private void validateTicket(Tickets ticket) {
@@ -111,11 +125,17 @@ public class TicketService {
     // }
 
     // Helper
-    private Tickets toResponse(Tickets ticket) {
-        return new Tickets(
-                ticket.id(),
-                ticket.eventName(),
-                ticket.price(),
-                ticket.availableStock());
+    private void validatePrice(BigDecimal price) {
+        if (price == null || price.compareTo(properties.minPrice()) < 0)
+            throw new TicketRuleViolationException("Minimum ticket price is IDR 100000");
+    }
+
+    private String normalizedName(String eventName) {
+        return eventName == null ? null : eventName.trim();
+    }
+
+    private void validateId(long id) {
+        if (id <= 0)
+            throw new InvalidTicketRequestException("Ticket ID <= 0");
     }
 };

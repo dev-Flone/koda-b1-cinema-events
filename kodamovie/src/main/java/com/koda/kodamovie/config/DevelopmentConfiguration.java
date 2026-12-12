@@ -9,8 +9,8 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
 
-import com.koda.kodamovie.Ticket.configs.TicketProperties;
-import com.koda.kodamovie.Ticket.services.TicketService;
+import com.koda.kodamovie.ticket.configs.TicketProperties;
+import com.koda.kodamovie.ticket.services.TicketService;
 
 import lombok.extern.slf4j.Slf4j;
 

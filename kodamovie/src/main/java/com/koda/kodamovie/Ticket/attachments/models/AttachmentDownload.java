@@ -1,4 +1,4 @@
-package com.koda.kodamovie.Ticket.attachments.models;
+package com.koda.kodamovie.ticket.attachments.models;
 
 import org.springframework.core.io.Resource;
 

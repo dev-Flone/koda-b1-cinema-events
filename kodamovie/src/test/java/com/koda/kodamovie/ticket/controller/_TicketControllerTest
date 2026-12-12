@@ -24,7 +24,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import com.koda.kodamovie.Ticket.controllers.TicketController;
 import com.koda.kodamovie.Ticket.dtos.CreateTicketRequest;
-import com.koda.kodamovie.Ticket.models.Tickets;
+import com.koda.kodamovie.Ticket.models.Ticket;
 import com.koda.kodamovie.Ticket.services.TicketService;
 import com.koda.kodamovie.config.CorsProperties;
 import com.koda.kodamovie.exceptions.TicketRuleViolationException;
@@ -44,7 +44,7 @@ class TicketControllerTest {
     void shouldReturnTicketWhenIdExists()
             throws Exception {
 
-        Tickets ticket = new Tickets(
+        Ticket ticket = new Ticket(
                 1L,
                 "AURORA",
                 new BigDecimal("2000000"),
@@ -97,7 +97,7 @@ class TicketControllerTest {
 
         BigDecimal price = new BigDecimal("2000000");
 
-        Tickets ticket = new Tickets(
+        Ticket ticket = new Ticket(
                 4L,
                 "Monitor",
                 price,

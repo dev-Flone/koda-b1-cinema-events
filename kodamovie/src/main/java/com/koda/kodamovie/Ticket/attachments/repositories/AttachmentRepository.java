@@ -1,14 +1,14 @@
-package com.koda.kodamovie.Ticket.attachments.repositories;
+package com.koda.kodamovie.ticket.attachments.repositories;
 
 import java.util.Optional;
 import java.util.UUID;
 
-import com.koda.kodamovie.Ticket.attachments.models.TicketAttachment;
+import org.springframework.data.jpa.repository.JpaRepository;
 
-public interface AttachmentRepository {
+import com.koda.kodamovie.ticket.attachments.models.TicketAttachment;
 
-    boolean insertIfAbsent(TicketAttachment attachment);
+public interface AttachmentRepository extends JpaRepository<TicketAttachment, UUID> {
 
-    Optional<TicketAttachment> findById(UUID id);
+    Optional<TicketAttachment> findByIdAndTicketId(UUID id, Long ticketId);
 
 }

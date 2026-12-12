@@ -9,13 +9,41 @@ import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 
-import com.koda.kodamovie.Ticket.exceptions.ResourceNotFoundException;
+import com.koda.kodamovie.ticket.exceptions.ResourceNotFoundException;
 
 import jakarta.servlet.http.HttpServletRequest;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    // Attachment Exception
+    @ExceptionHandler(AttachmentException.class)
+    public ProblemDetail handleAttachmentException(AttachmentException ex, HttpServletRequest request) {
+
+        ProblemDetail problem = ProblemDetail.forStatus(ex.getStatus());
+
+        problem.setTitle("Attachment Error");
+        problem.setDetail(ex.getMessage());
+        problem.setInstance(URI.create(request.getRequestURI()));
+
+        return problem;
+    }
+
+    // Max Upload Size
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ProblemDetail handleMaxUploadSizeExceeded(MaxUploadSizeExceededException ex, HttpServletRequest request) {
+
+        ProblemDetail problem = ProblemDetail.forStatus(HttpStatus.CONTENT_TOO_LARGE);
+
+        problem.setTitle("File Too Large");
+        problem.setDetail("Uploaded file exceeds the maximum allowed size.");
+        problem.setInstance(URI.create(request.getRequestURI()));
+
+        return problem;
+
+    }
 
     // Illegal Argument Exception
     @ExceptionHandler(IllegalArgumentException.class)

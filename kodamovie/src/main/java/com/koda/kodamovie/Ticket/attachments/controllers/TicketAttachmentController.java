@@ -1,4 +1,4 @@
-package com.koda.kodamovie.Ticket.attachments.controllers;
+package com.koda.kodamovie.ticket.attachments.controllers;
 
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
@@ -20,8 +20,8 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.util.UriComponentsBuilder;
 
-import com.koda.kodamovie.Ticket.attachments.dtos.TicketAttachmentResponse;
-import com.koda.kodamovie.Ticket.attachments.services.TicketAttachmentService;
+import com.koda.kodamovie.ticket.attachments.dtos.TicketAttachmentResponse;
+import com.koda.kodamovie.ticket.attachments.services.TicketAttachmentService;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -45,17 +45,14 @@ public class TicketAttachmentController {
         })
         @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
         public ResponseEntity<TicketAttachmentResponse> upload(
-
                         @PathVariable long ticketId,
-                        @RequestParam("file") MultipartFile file
-
-        ) {
+                        @RequestParam MultipartFile file) {
 
                 var attachment = service.upload(ticketId, file);
 
                 URI location = UriComponentsBuilder
-                                .fromPath("api/tickets/{ticketId}" + "/attachments/{fileId}/download")
-                                .buildAndExpand(ticketId, attachment)
+                                .fromPath("api/tickets/{ticketId}/attachments/{fileId}/download")
+                                .buildAndExpand(ticketId, attachment.getId())
                                 .toUri();
 
                 return ResponseEntity
@@ -70,25 +67,24 @@ public class TicketAttachmentController {
         })
         @GetMapping("/{fileId}/download")
         public ResponseEntity<Resource> getMethodName(
-
-                        @PathVariable("ticketId") long ticketId,
-                        @PathVariable("fileId") UUID fileId
-
-        ) {
+                        @PathVariable long ticketId,
+                        @PathVariable UUID fileId) {
 
                 var result = service.download(ticketId, fileId);
-
                 var metadata = result.metadata();
 
                 String disposition = ContentDisposition
                                 .attachment()
-                                .filename(metadata.originalName(), StandardCharsets.UTF_8)
+                                .filename(
+                                                metadata.getOriginalName(),
+                                                StandardCharsets.UTF_8)
                                 .build()
                                 .toString();
 
                 return ResponseEntity.ok()
-                                .contentType(MediaType.parseMediaType(metadata.contentType()))
-                                .contentLength(metadata.fileSize())
+                                .contentType(MediaType.parseMediaType(
+                                                metadata.getContentType()))
+                                .contentLength(metadata.getFileSize())
                                 .header(HttpHeaders.CONTENT_DISPOSITION, disposition)
                                 .header("X-Content-Type-Options", "nosniff")
                                 .cacheControl(CacheControl.noStore())

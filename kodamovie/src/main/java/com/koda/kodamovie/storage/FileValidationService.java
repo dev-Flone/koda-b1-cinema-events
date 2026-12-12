@@ -68,7 +68,7 @@ public class FileValidationService {
     // Helper
     private void validateSize(MultipartFile file) {
 
-        if (file == null)
+        if (file == null || file.isEmpty())
             throw new AttachmentException(HttpStatus.BAD_REQUEST, "File must not empty");
 
         if (file.getSize() > properties.maxFileSizeBytes())

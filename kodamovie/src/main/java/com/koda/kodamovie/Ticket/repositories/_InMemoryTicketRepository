@@ -1,0 +1,58 @@
+package com.koda.kodamovie.Ticket.repositories;
+
+import java.util.List;
+import java.util.Optional;
+
+import org.springframework.stereotype.Repository;
+
+import com.koda.kodamovie.Ticket.models.Tickets;
+
+import lombok.extern.slf4j.Slf4j;
+
+@Repository
+@Slf4j
+public class InMemoryTicketRepository implements TicketRepository {
+
+    @Override
+    public List<Tickets> findAll() {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'findAll'");
+    }
+
+    @Override
+    public Optional<Tickets> findById(long id) {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'findById'");
+    }
+
+    @Override
+    public List<Tickets> findAfter(long afterId, int limit) {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'findAfter'");
+    }
+
+    @Override
+    public Tickets save(Tickets ticket) {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'save'");
+    }
+
+    @Override
+    public boolean insertIfAbsent(Tickets ticket) {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'insertIfAbsent'");
+    }
+
+    @Override
+    public Optional<Tickets> update(Tickets ticket) {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'update'");
+    }
+
+    @Override
+    public boolean deleteById(long id) {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'deleteById'");
+    }
+
+}

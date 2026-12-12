@@ -1,14 +1,35 @@
 # Conversion to YAML from Properties formar report
 # Warnings:
 # - The yaml file had comments which are lost in the refactoring!
+server:
+  tomcat:
+    max-swallow-size: -1
+      
 spring:
+  servlet:
+    multipart:
+      max-file-size: 8MB
+      max-request-size: 10MB
   web:
     error:
       include-stacktrace: never
       include-message: always
+  jpa:
+    properties:
+      hibernate:
+        format_sql: true
+        '[format_sql]': true
+  
+  flyway:
+    locations:
+    - classpath:db/migration
+    - classpath:db/dev-migration
 logging:
   level:
     root: INFO
+    '[com.koda.kodamovie]': DEBUG
+    '[org.hibernate.SQL]': DEBUG
+    '[org.hibernate.orm.jdbc.bind]': TRACE
     com:
       koda:
         kodamovie: DEBUG

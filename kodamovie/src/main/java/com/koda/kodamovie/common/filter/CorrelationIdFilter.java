@@ -15,42 +15,32 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 @Component
-@Order(Ordered.HIGHEST_PRECEDENCE - 1)
+@Order(Ordered.HIGHEST_PRECEDENCE + 1)
 public class CorrelationIdFilter extends OncePerRequestFilter {
 
-    public final String HEADER_NAME = "X-Correlation-ID";
-
-    public static final String MDC_KEY = "CorrelationId";
+    public static final String HEADER_NAME = "X-Correlation-ID";
+    public static final String MDC_KEY = "correlationId";
 
     @Override
-    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
+    protected void doFilterInternal(
+            HttpServletRequest request,
+            HttpServletResponse response,
+            FilterChain filterChain)
             throws ServletException, IOException {
 
-        String correlationId = UUID.randomUUID().toString();
+        String correlationId = request.getHeader(HEADER_NAME);
 
-        String prevValue = MDC.get(MDC_KEY);
-
-        response.setHeader(HEADER_NAME, correlationId);
-        MDC.put(MDC_KEY, prevValue);
-
-        try {
-
-            filterChain.doFilter(request, response);
-
-        } catch (Exception e) {
-
-            if (prevValue == null) {
-
-                MDC.remove(MDC_KEY);
-
-            } else {
-
-                MDC.put(MDC_KEY, correlationId);
-
-            }
-
+        if (correlationId == null || correlationId.isBlank()) {
+            correlationId = UUID.randomUUID().toString();
         }
 
-    }
+        MDC.put(MDC_KEY, correlationId);
+        response.setHeader(HEADER_NAME, correlationId);
 
+        try {
+            filterChain.doFilter(request, response);
+        } finally {
+            MDC.remove(MDC_KEY);
+        }
+    }
 }

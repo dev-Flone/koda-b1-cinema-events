@@ -15,7 +15,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.koda.kodamovie.Ticket.configs.TicketProperties;
-import com.koda.kodamovie.Ticket.models.Tickets;
+import com.koda.kodamovie.Ticket.models.Ticket;
 import com.koda.kodamovie.Ticket.repositories.TicketRepository;
 import com.koda.kodamovie.Ticket.services.TicketService;
 
@@ -36,7 +36,7 @@ public class TicketServiceTest {
     @Test
     void shouldReturnTicketsWhenIdExists() {
         // Arrange
-        Tickets Tickets = new Tickets(
+        Ticket Tickets = new Ticket(
                 1L,
                 "Keyboard",
                 new BigDecimal("30000"), 5);
@@ -45,7 +45,7 @@ public class TicketServiceTest {
                 .thenReturn(Optional.of(Tickets));
 
         // ACT
-        Optional<Tickets> result = service.findById(1);
+        Optional<Ticket> result = service.findById(1);
 
         // Assert
         assertTrue(result.isPresent());
@@ -60,7 +60,7 @@ public class TicketServiceTest {
         when(repository.findById(999L)).thenReturn(Optional.empty());
 
         // Act
-        Optional<Tickets> result = service.findById(999L);
+        Optional<Ticket> result = service.findById(999L);
 
         // Assert
         assertTrue(result.isEmpty());

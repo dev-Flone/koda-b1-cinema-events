@@ -1,9 +1,19 @@
-package com.koda.kodamovie.Ticket.dtos;
+package com.koda.kodamovie.ticket.dtos;
 
 import java.util.List;
 
-public record TicketPageResponse<T>(
-                List<T> items,
-                Long nextCursor,
-                boolean hasMore) {
+import com.koda.kodamovie.ticket.models.TicketPage;
+
+public record TicketPageResponse(
+        List<TicketResponse> items,
+        Long nextCursor,
+        boolean hasMore) {
+    public static TicketPageResponse from(TicketPage page) {
+        List<TicketResponse> items = page.items()
+                .stream()
+                .map(TicketResponse::from)
+                .toList();
+
+        return new TicketPageResponse(items, page.nextCursor(), page.hasMore());
+    }
 }
