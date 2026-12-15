@@ -44,7 +44,7 @@ public class Ticket {
         private String eventName;
 
         @NotNull(message = "Product price is required")
-        @DecimalMin("100000.00")
+        @DecimalMin("30000.00")
         @Digits(integer = 12, fraction = 2)
         @Column(name = "Price", nullable = false, precision = 14, scale = 2)
         private BigDecimal price;

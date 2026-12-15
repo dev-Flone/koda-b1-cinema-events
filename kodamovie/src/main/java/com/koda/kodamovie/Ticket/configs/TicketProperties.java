@@ -12,6 +12,6 @@ import jakarta.validation.constraints.NotNull;
 @ConfigurationProperties(prefix = "kodamovie.ticket")
 public record TicketProperties(
 
-        @NotNull @DecimalMin("0.01") BigDecimal minPrice,
-        @Min(10) @Max(100) int maxPageSize) {
+                @NotNull @DecimalMin("30000.00") BigDecimal minPrice,
+                @Min(10) @Max(100) int maxPageSize) {
 }

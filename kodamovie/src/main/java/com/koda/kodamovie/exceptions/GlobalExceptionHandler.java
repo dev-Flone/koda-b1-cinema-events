@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 
+import com.koda.kodamovie.movie.exceptions.InvalidMovieRequestException;
 import com.koda.kodamovie.ticket.exceptions.ResourceNotFoundException;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -60,7 +61,7 @@ public class GlobalExceptionHandler {
 
     // Not Found
     @ExceptionHandler(ResourceNotFoundException.class)
-    public ProblemDetail handleNotFound(ResourceNotFoundException ex, HttpServletRequest request) {
+    public ProblemDetail handleTicketNotFound(ResourceNotFoundException ex, HttpServletRequest request) {
 
         ProblemDetail problem = ProblemDetail.forStatus(HttpStatus.NOT_FOUND);
 
@@ -108,5 +109,18 @@ public class GlobalExceptionHandler {
 
         return problem;
 
+    }
+
+    // Invalid Movie
+    @ExceptionHandler(InvalidMovieRequestException.class)
+    public ProblemDetail handleInvalidMovieRequest(InvalidMovieRequestException ex, HttpServletRequest request) {
+
+        ProblemDetail problem = ProblemDetail.forStatus(HttpStatus.BAD_REQUEST);
+
+        problem.setTitle("Invalid Movie Request");
+        problem.setDetail(ex.getMessage());
+        problem.setInstance(URI.create(request.getRequestURI()));
+
+        return problem;
     }
 }

@@ -1,0 +1,10 @@
+# Environment variables
+.env
+.env.*
+
+# Allow example configuration
+!.env.example
+
+# Docker secrets
+secrets/
+**/secrets/

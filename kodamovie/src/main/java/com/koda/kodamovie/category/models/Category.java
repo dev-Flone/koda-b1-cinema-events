@@ -3,6 +3,7 @@ package com.koda.kodamovie.category.models;
 import java.util.HashSet;
 import java.util.Set;
 
+import com.koda.kodamovie.movie.model.Movie;
 import com.koda.kodamovie.ticket.models.Ticket;
 
 import jakarta.persistence.Column;
@@ -15,12 +16,14 @@ import jakarta.persistence.ManyToMany;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
-import lombok.Data;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 @Entity
 @Table(name = "category")
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
@@ -36,5 +39,9 @@ public class Category {
     @ManyToMany(mappedBy = "categories", fetch = FetchType.LAZY)
     @Builder.Default
     private Set<Ticket> tickets = new HashSet<>();
+
+    @ManyToMany(mappedBy = "categories", fetch = FetchType.LAZY)
+    @Builder.Default
+    private Set<Movie> movies = new HashSet<>();
 
 }

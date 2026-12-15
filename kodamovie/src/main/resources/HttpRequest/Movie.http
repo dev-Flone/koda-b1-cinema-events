@@ -1,0 +1,10 @@
+@baseUrl=http://localhost:9098/api/movies
+
+PUT {{baseUrl}}/6
+Accept: application/json
+Content-Type: application/json
+
+{
+  "name": "Avengers: Infinity War",
+  "categoryIds": [1, 2, 9]
+}

@@ -58,7 +58,9 @@ public class TicketController {
                 // var response = ProductResponse.from(product.get());
 
                 // return ResponseEntity.ok(response);
-                return ResponseEntity.of(service.findById(id).map(TicketResponse::from));
+                return service.findById(id)
+                                .map(ResponseEntity::ok)
+                                .orElseThrow(() -> new TicketNotFoundException(id));
         }
 
         @Operation(summary = "Get All Ticket", description = "Get all ticket info")
@@ -70,9 +72,8 @@ public class TicketController {
         public ResponseEntity<TicketPageResponse> findPage(
                         @RequestParam(name = "afterId", defaultValue = "0") @PositiveOrZero long afterId,
                         @RequestParam(name = "size", defaultValue = "10") @Min(1) @Max(100) int size) {
-                var page = service.findPage(afterId, size);
 
-                var response = TicketPageResponse.from(page);
+                var response = service.findPage(afterId, size);
 
                 return ResponseEntity.ok(response);
         }
@@ -87,14 +88,18 @@ public class TicketController {
         @PostMapping()
         public ResponseEntity<TicketResponse> create(
                         @Valid @RequestBody CreateTicketRequest request) {
-                var ticket = service.create(request.eventName(), request.price(), request.availableStock());
+                var response = service.create(
+                                request.eventName(),
+                                request.price(),
+                                request.availableStock(),
+                                request.categoryIds());
 
                 URI location = UriComponentsBuilder
                                 .fromPath("/api/tickets/{id}")
-                                .buildAndExpand(ticket.getId())
+                                .buildAndExpand(response.id())
                                 .toUri();
 
-                return ResponseEntity.created(location).body(TicketResponse.from(ticket));
+                return ResponseEntity.created(location).body(response);
         }
 
         @Operation(summary = "Update Ticket", description = "Update existing ticket")

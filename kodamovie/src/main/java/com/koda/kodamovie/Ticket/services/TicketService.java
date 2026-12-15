@@ -3,14 +3,19 @@ package com.koda.kodamovie.ticket.services;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.koda.kodamovie.category.models.Category;
+import com.koda.kodamovie.category.repositories.CategoryRepository;
 import com.koda.kodamovie.common.aspect.TrackExecutionTime;
 import com.koda.kodamovie.exceptions.TicketRuleViolationException;
 import com.koda.kodamovie.ticket.configs.TicketProperties;
+import com.koda.kodamovie.ticket.dtos.TicketPageResponse;
+import com.koda.kodamovie.ticket.dtos.TicketResponse;
 import com.koda.kodamovie.ticket.exceptions.InvalidTicketRequestException;
 import com.koda.kodamovie.ticket.models.Ticket;
 import com.koda.kodamovie.ticket.models.TicketPage;
@@ -25,27 +30,29 @@ public class TicketService {
     // private static final int DEFAULT_LIMIT = 10;
     // private static final int MAX_LIMIT = 100;
 
-    private final TicketRepository repository;
+    private final TicketRepository ticketRepository;
     private final TicketProperties properties;
+    private final CategoryRepository categoryRepository;
 
-    public Optional<Ticket> findByIdViaSelfInvocation(long id) {
+    public Optional<TicketResponse> findByIdViaSelfInvocation(long id) {
         return this.findById(id);
     }
 
     // Find By Id
     @TrackExecutionTime
     @Transactional(readOnly = true)
-    public Optional<Ticket> findById(long id) {
+    public Optional<TicketResponse> findById(long id) {
 
         validateId(id);
 
-        return repository.findById(id);
+        return ticketRepository.findById(id).map(TicketResponse::from);
 
     }
 
     @TrackExecutionTime
     @Transactional(readOnly = true)
-    public TicketPage findPage(Long afterId, int size) {
+    public TicketPageResponse findPage(Long afterId, int size) {
+
         if (afterId < 0)
             throw new InvalidTicketRequestException("Id cannot be negative");
 
@@ -54,7 +61,7 @@ public class TicketService {
 
         var pageable = PageRequest.of(0, size + 1);
 
-        List<Ticket> results = repository.findByIdGreaterThanOrderByIdAsc(afterId, pageable);
+        List<Ticket> results = ticketRepository.findByIdGreaterThanOrderByIdAsc(afterId, pageable);
 
         boolean hasMore = results.size() > size;
 
@@ -62,19 +69,28 @@ public class TicketService {
 
         Long nextCursor = hasMore ? items.getLast().getId() : null;
 
-        return new TicketPage(items, nextCursor);
+        return TicketPageResponse.from(new TicketPage(items, nextCursor));
     }
 
     // Save
     @TrackExecutionTime
     @Transactional
-    public Ticket create(String eventName, BigDecimal price, int availableStock) {
+    public TicketResponse create(String eventName, BigDecimal price, int availableStock, Set<Long> categoryIds) {
 
         validatePrice(price);
 
+        List<Category> categories = categoryRepository.findAllById(categoryIds);
+
+        if (categories.size() != categoryIds.size())
+            throw new InvalidTicketRequestException("One or more category IDs do not exists");
+
         Ticket ticket = new Ticket(normalizedName(eventName), price, availableStock);
 
-        return repository.save(ticket);
+        ticket.getCategories().addAll(categories);
+
+        Ticket saved = ticketRepository.save(ticket);
+
+        return TicketResponse.from(saved);
 
     }
 
@@ -86,10 +102,10 @@ public class TicketService {
         validateId(id);
         validatePrice(price);
 
-        return repository.findById(id)
+        return ticketRepository.findById(id)
                 .map(ticket -> {
                     ticket.updateDetails(normalizedName(eventName), price, availableStock);
-                    return repository.save(ticket);
+                    return ticketRepository.save(ticket);
                 });
 
     }
@@ -101,9 +117,9 @@ public class TicketService {
 
         validateId(id);
 
-        return repository.findById(id)
+        return ticketRepository.findById(id)
                 .map(ticket -> {
-                    repository.delete(ticket);
+                    ticketRepository.delete(ticket);
                     return true;
                 }).orElse(false);
 
@@ -127,7 +143,7 @@ public class TicketService {
     // Helper
     private void validatePrice(BigDecimal price) {
         if (price == null || price.compareTo(properties.minPrice()) < 0)
-            throw new TicketRuleViolationException("Minimum ticket price is IDR 100000");
+            throw new TicketRuleViolationException("Minimum ticket price is Rp. 30.000");
     }
 
     private String normalizedName(String eventName) {

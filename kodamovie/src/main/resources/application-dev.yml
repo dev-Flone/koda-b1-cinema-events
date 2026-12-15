@@ -43,14 +43,13 @@ management:
       show-details: always
       show-components: always
   
-
 kodamovie:
   cors:
     allowed-origins: 
       - http://localhost:5173
       - http://localhost:5174
   ticket:
-    min-price: 500000
+    min-price: 30000
     max-page-size: 100
   export:
     enabled: true
