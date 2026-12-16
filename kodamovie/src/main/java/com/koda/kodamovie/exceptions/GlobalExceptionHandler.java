@@ -123,4 +123,16 @@ public class GlobalExceptionHandler {
 
         return problem;
     }
+
+    @ExceptionHandler(DuplicateSeatException.class)
+    public ProblemDetail handleDuplicateSeat(DuplicateSeatException ex, HttpServletRequest request) {
+
+        ProblemDetail problem = ProblemDetail.forStatus(HttpStatus.CONFLICT);
+
+        problem.setTitle("Duplicate Seat");
+        problem.setDetail(ex.getMessage());
+        problem.setInstance(URI.create(request.getRequestURI()));
+
+        return problem;
+    }
 }
