@@ -39,13 +39,13 @@ logging:
       koda:
         kodamovie: INFO
   pattern:
-    level: '%5p [correlationId=%X{correlationId:-none}]'
+    level: "%5p [correlationId=%X{correlationId:-none}]"
 server:
   port: 9098
   shutdown: graceful
   tomcat:
     max-swallow-size: 12MB
-      
+
 management:
   endpoints:
     web:
@@ -61,6 +61,12 @@ app:
   name: KodaMovie
   version: 1.0.0
   description: Movie Management API
+
+  jwt:
+    secret: c2VjcmV0LWtvZGFjaW5lbWEtand0LWtleS1taW5pbWFsLTMyLWJ5dGVzLWxvbmc=
+    expiration-seconds: 3600
+    issuer: kodamovie
+
 kodamovie:
   export:
     enabled: false
