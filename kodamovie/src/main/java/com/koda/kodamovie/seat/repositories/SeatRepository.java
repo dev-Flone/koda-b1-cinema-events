@@ -14,4 +14,6 @@ public interface SeatRepository extends JpaRepository<Seat, Long> {
     List<Seat> findByStudioIdAndSeatTypeIgnoreCase(Long studioId, String seatType);
 
     boolean existsByStudioIdAndSeatNumberIgnoreCase(Long studioId, String seatNumber);
+
+    List<Seat> findByStudio_Id(Long studioId);
 }

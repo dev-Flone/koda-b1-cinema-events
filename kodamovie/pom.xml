@@ -135,10 +135,18 @@
 			<artifactId>spring-boot-starter-flyway</artifactId>
 		</dependency>
 
+		<!-- Source: https://mvnrepository.com/artifact/org.flywaydb/flyway-core -->
+		<dependency>
+			<groupId>org.flywaydb</groupId>
+			<artifactId>flyway-core</artifactId>
+			<version>13.14.0</version>
+		</dependency>
+
+		<!-- Source: https://mvnrepository.com/artifact/org.flywaydb/flyway-database-postgresql -->
 		<dependency>
 			<groupId>org.flywaydb</groupId>
 			<artifactId>flyway-database-postgresql</artifactId>
-			<version>12.11.0</version>
+			<version>13.14.0</version>
 		</dependency>
 	</dependencies>
 

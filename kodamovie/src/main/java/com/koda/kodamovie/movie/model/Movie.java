@@ -36,6 +36,9 @@ public class Movie {
     @Column(name = "Name")
     private String name;
 
+    @Column(name = "duration_minutes")
+    private Integer durationMinutes;
+
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(name = "movie_category", joinColumns = @JoinColumn(name = "movie_id"), inverseJoinColumns = @JoinColumn(name = "category_id"))
     private Set<Category> categories = new HashSet<>();
