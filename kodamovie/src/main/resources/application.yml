@@ -68,6 +68,8 @@ app:
     issuer: kodamovie
 
 kodamovie:
+  notification:
+    base-url: ${NOTIFICATION_BASE_URL:http://localhost:9098}
   export:
     enabled: false
   storage:

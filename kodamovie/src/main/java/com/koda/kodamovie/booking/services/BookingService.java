@@ -18,6 +18,8 @@ import com.koda.kodamovie.booking.models.BookingStatus;
 import com.koda.kodamovie.booking.repositories.BookingItemRepository;
 import com.koda.kodamovie.booking.repositories.BookingRepository;
 import com.koda.kodamovie.common.aspect.TrackExecutionTime;
+import com.koda.kodamovie.notification.client.BookingNotificationClient;
+import com.koda.kodamovie.notification.dto.NotificationResponse;
 import com.koda.kodamovie.showtime.models.Showtime;
 import com.koda.kodamovie.showtime.models.ShowtimeSeat;
 import com.koda.kodamovie.showtime.models.ShowtimeSeatStatus;
@@ -36,6 +38,7 @@ public class BookingService {
         private final UserRepository userRepository;
         private final ShowtimeRepository showtimeRepository;
         private final ShowtimeSeatRepository showtimeSeatRepository;
+        private final BookingNotificationClient notificationClient;
 
         @Transactional
         @TrackExecutionTime
@@ -227,6 +230,10 @@ public class BookingService {
                 }
 
                 booking.setStatus(BookingStatus.CONFIRMED);
+        }
+
+        public NotificationResponse getNotificationStatus(String eventId) {
+                return notificationClient.getNotificationStatus(eventId);
         }
 
 }
