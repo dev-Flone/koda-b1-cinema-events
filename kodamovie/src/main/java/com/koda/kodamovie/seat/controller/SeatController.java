@@ -7,6 +7,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -15,7 +16,6 @@ import com.koda.kodamovie.seat.dtos.CreateSeatRequest;
 import com.koda.kodamovie.seat.dtos.SeatResponse;
 import com.koda.kodamovie.seat.service.SeatService;
 
-import io.swagger.v3.oas.annotations.parameters.RequestBody;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
@@ -24,7 +24,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class SeatController {
 
-    private SeatService service;
+    private final SeatService service;
 
     @PostMapping("/studios/{studioId}/seats")
     public ResponseEntity<SeatResponse> create(@PathVariable Long studioId,
@@ -35,10 +35,10 @@ public class SeatController {
 
     @GetMapping("/studio/{studioId}/seats")
     public ResponseEntity<List<SeatResponse>> findSeatsByStudio(
-            @PathVariable Long cinemaId,
+            @PathVariable Long studioId,
             @RequestParam(required = false) Boolean availableOnly,
             @RequestParam(required = false) String seatType) {
 
-        return ResponseEntity.ok(service.findSeatsByStudio(cinemaId, availableOnly, seatType));
+        return ResponseEntity.ok(service.findSeatsByStudio(studioId, availableOnly, seatType));
     }
 }

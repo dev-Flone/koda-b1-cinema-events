@@ -31,17 +31,17 @@ public interface ShowtimeRepository extends JpaRepository<Showtime, Long> {
             FROM Showtime s
             JOIN FETCH s.movie m
             JOIN FETCH s.studio st
-            WHERE (:movieId IS NULL OR m.id = :movieId)
-                AND (:studioId IS NULL OR st.id = :studioId)
-                AND (:fromTime IS NULL OR s.startTime >= :fromTime)
-                AND (:toTime IS NULL OR s.startTime <= :toTime)
+            WHERE m.id = COALESCE(:movieId, m.id)
+                AND st.id = COALESCE(:studioId, st.id)
+                AND s.startTime >= COALESCE(:fromTime, s.startTime)
+                AND s.endTime <= COALESCE(:toTime, s.startTime)
             """, countQuery = """
             SELECT COUNT(s)
             FROM Showtime s
-            WHERE (:movieId IS NULL OR s.movie.id = :momvieId)
-                AND (:studioId IS NULL OR s.studio.id = :studioId)
-                AND (:fromTime IS NULL OR s.startTime >= :fromTime)
-                AND (:toTime IS NULL OR s.startTime <= :toTime)
+            WHERE s.movie.id = COALESCE(:movieId, s.movie.id)
+                AND s.studio.id = COALESCE(:studioId, s.studio.id)
+                AND s.startTime >= COALESCE(:fromTime, s.startTime)
+                AND s.endTime <= COALESCE(:toTime, s.startTime)
             """)
     Page<Showtime> findFilteredShowtimes(
             @Param("movieId") Long movieId,

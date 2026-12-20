@@ -68,6 +68,7 @@ public class Showtime {
         this.movie = movie;
         this.studio = studio;
         this.startTime = startTime;
+        this.endTime = endTime;
         this.ticketPrice = ticketPrice;
     }
 
