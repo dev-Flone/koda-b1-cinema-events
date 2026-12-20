@@ -5,6 +5,7 @@ import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -12,6 +13,7 @@ import com.koda.kodamovie.auth.models.User;
 import com.koda.kodamovie.auth.repositories.UserRepository;
 import com.koda.kodamovie.booking.dtos.BookingRequest;
 import com.koda.kodamovie.booking.dtos.BookingResponse;
+import com.koda.kodamovie.booking.events.BookingHeldEvent;
 import com.koda.kodamovie.booking.models.Booking;
 import com.koda.kodamovie.booking.models.BookingItem;
 import com.koda.kodamovie.booking.models.BookingStatus;
@@ -39,6 +41,7 @@ public class BookingService {
         private final ShowtimeRepository showtimeRepository;
         private final ShowtimeSeatRepository showtimeSeatRepository;
         private final BookingNotificationClient notificationClient;
+        private final ApplicationEventPublisher eventPublisher;
 
         @Transactional
         @TrackExecutionTime
@@ -93,6 +96,11 @@ public class BookingService {
                                 }).toList();
 
                 bookingItemRepository.saveAll(bookingItems);
+
+                eventPublisher.publishEvent(
+                                new BookingHeldEvent(
+                                                savedBooking.getId(),
+                                                savedBooking.getBookingCode()));
 
                 return new BookingResponse(
                                 savedBooking.getId(),
